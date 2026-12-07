@@ -60,7 +60,7 @@ jobs:
 
     environment:
       name: pypi
-      url: https://pypi.org/project/mymeter-api/
+      url: https://pypi.org/project/mymeter-utility/
 
     permissions:
       id-token: write

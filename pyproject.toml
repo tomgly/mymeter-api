@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "mymeter-api"
+name = "mymeter-utility"
 version = "0.1.0"
 description = "An asynchronous Python client for the MyMeter utility monitoring platform."
 readme = "README.md"

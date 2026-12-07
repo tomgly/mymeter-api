@@ -7,7 +7,7 @@ All network operations are asynchronous and must be awaited.
 ## Installation
 
 ```bash
-pip install mymeter-api
+pip install mymeter-utility
 ```
 
 The PyPI installation command becomes available once the package is published.
