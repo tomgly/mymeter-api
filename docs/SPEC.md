@@ -3,8 +3,8 @@
 | Property | Value |
 | --- | --- |
 | Project | MyMeter API |
-| Package | `mymeter-api` |
-| Python module | `mymeter_api` |
+| PyPI package | `mymeter-utility` |
+| Python import | `mymeter_api` |
 | Version | 0.1.0 |
 | Minimum Python version | 3.12 |
 | License | MIT |

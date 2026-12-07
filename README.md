@@ -1,9 +1,9 @@
 # MyMeter API
 
-[![PyPI](https://img.shields.io/pypi/v/mymeter-api?style=flat-square)](https://pypi.org/project/mymeter-api/)
+[![PyPI](https://img.shields.io/pypi/v/mymeter-utility?style=flat-square)](https://pypi.org/project/mymeter-utility/)
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue?style=flat-square)](https://www.python.org/)
 [![CI](https://img.shields.io/github/actions/workflow/status/tomgly/mymeter-api/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/tomgly/mymeter-api/actions/workflows/ci.yml)
-[![Downloads](https://img.shields.io/pypi/dm/mymeter-api?style=flat-square)](https://pypi.org/project/mymeter-api/)
+[![Downloads](https://img.shields.io/pypi/dm/mymeter-utility?style=flat-square)](https://pypi.org/project/mymeter-utility/)
 [![License](https://img.shields.io/github/license/tomgly/mymeter-api?style=flat-square)](LICENSE)
 
 An asynchronous Python client for discovering utility meters and retrieving historical consumption data from MyMeter-powered utility portals.
@@ -40,7 +40,7 @@ Other MyMeter-powered providers and utility types may work but have not yet been
 After the package is published:
 
 ```bash
-pip install mymeter-api
+pip install mymeter-utility
 ```
 
 ## Quick Start
