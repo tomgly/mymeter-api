@@ -47,9 +47,7 @@ async def main() -> None:
             assert session.connector is external_session.connector
             assert session.cookie_jar is not external_session.cookie_jar
 
-            external_cookies = external_session.cookie_jar.filter_cookies(
-                URL(base_url)
-            )
+            external_cookies = external_session.cookie_jar.filter_cookies(URL(base_url))
 
             assert "MM_RememberMe" not in external_cookies
             assert "MM_SID" not in external_cookies
@@ -69,9 +67,7 @@ async def main() -> None:
             assert recovered_services == services
             assert client._auth.authenticated
 
-            recovered_cookies = session.cookie_jar.filter_cookies(
-                URL(base_url)
-            )
+            recovered_cookies = session.cookie_jar.filter_cookies(URL(base_url))
 
             assert "MM_RememberMe" in recovered_cookies
             assert "MM_SID" in recovered_cookies
