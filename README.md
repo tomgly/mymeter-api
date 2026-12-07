@@ -37,7 +37,7 @@ Other MyMeter-powered providers and utility types may work but have not yet been
 
 ## Installation
 
-After the package is published:
+Install from PyPI:
 
 ```bash
 pip install mymeter-utility
@@ -109,7 +109,7 @@ A separate Home Assistant integration is under development. Home Assistant-speci
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
 ## Disclaimer
 
