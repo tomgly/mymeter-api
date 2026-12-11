@@ -92,8 +92,6 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-The library does not automatically load `.env` files. Keep the RememberMe cookie secret; never commit it or include it in public reports.
-
 ## Documentation
 
 - [API Reference](docs/API.md) — methods, models, exceptions, and usage details
@@ -105,7 +103,20 @@ The library does not automatically load `.env` files. Keep the RememberMe cookie
 
 ## Home Assistant
 
-A separate Home Assistant integration is under development. Home Assistant-specific functionality is not included in this library.
+[MyMeter for Home Assistant](https://github.com/tomgly/ha-mymeter) is a separate
+custom integration powered by this library. It discovers utility meters and
+usage types, monitors current-month consumption, and imports historical hourly
+readings into the Home Assistant Energy Dashboard. It requires Home Assistant
+2026.12.0 or later.
+
+Use the button below to open the MyMeter repository in your Home Assistant
+Marketplace.
+
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=tomgly&repository=ha-mymeter&category=integration)
+
+See the integration's [installation instructions](https://github.com/tomgly/ha-mymeter#installation)
+for manual installation and the [configuration guide](https://github.com/tomgly/ha-mymeter#configuration)
+for initial setup.
 
 ## License
 

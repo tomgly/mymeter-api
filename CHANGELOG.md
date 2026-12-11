@@ -13,6 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Prefer Green Button XML when offered by the provider so interval starts retain
   their original UTC timestamps across daylight saving transitions.
 
+### Documentation
+
+- Link to [MyMeter for Home Assistant](https://github.com/tomgly/ha-mymeter),
+  the separate integration for importing hourly consumption into the Energy Dashboard.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added
@@ -76,5 +81,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - 96% coverage for authentication and client modules.
 - Synthetic HTTP responses used for automated provider compatibility and error handling tests.
 
-[Unreleased]: https://github.com/tomgly/mymeter-api/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/tomgly/mymeter-api/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/tomgly/mymeter-api/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/tomgly/mymeter-api/releases/tag/v0.1.0
