@@ -11,11 +11,43 @@ from mymeter_api import DataParsingError
 from mymeter_api.parsers import (
     parse_consumption_csv,
     parse_consumption_value,
+    parse_consumption_xml,
     parse_timestamp,
 )
 
+from .conftest import GREEN_BUTTON_XML
+
 TIMEZONE = ZoneInfo("America/Chicago")
 METER_ID = "100"
+
+
+def test_green_button_uses_utc_start_during_dst_fall_back() -> None:
+    records = parse_consumption_xml(GREEN_BUTTON_XML, meter_id=METER_ID, unit="gal")
+
+    assert [record.timestamp for record in records] == [
+        datetime(2026, 11, 1, 7, tzinfo=UTC)
+    ]
+    assert records[0].value == Decimal(0)
+    assert records[0].meter_id == METER_ID
+    assert records[0].unit == "gal"
+
+
+def test_green_button_scales_readings_using_reading_type() -> None:
+    xml = GREEN_BUTTON_XML.replace("Multiplier>0", "Multiplier>-2").replace(
+        "<espi:value>0", "<espi:value>125"
+    )
+
+    records = parse_consumption_xml(xml, meter_id=METER_ID)
+
+    assert records[0].value == Decimal("1.25")
+    assert records[0].unit == "gal"
+
+
+def test_green_button_rejects_invalid_interval_reading() -> None:
+    xml = GREEN_BUTTON_XML.replace("1793516400", "invalid")
+
+    with pytest.raises(DataParsingError, match="Invalid Green Button interval reading"):
+        parse_consumption_xml(xml, meter_id=METER_ID, unit="gal")
 
 
 @pytest.mark.parametrize(

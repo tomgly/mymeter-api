@@ -224,6 +224,8 @@ Retrieve historical consumption records from the utility provider.
 
 The start date must not be later than the end date.
 
+The client prefers Green Button XML when the provider offers it. When Green Button is unavailable, the client uses CSV. Authentication and parsing failures are reported to the caller.
+
 When exactly one usage type is available for the selected configuration, the client can select it automatically.
 
 When multiple usage types are available, the caller must explicitly specify the desired usage type.
@@ -263,7 +265,9 @@ An empty CSV containing a valid header returns an empty list.
 
 #### Timezone Handling
 
-Provider timestamps without timezone information are interpreted using the configured IANA timezone and converted to UTC.
+Green Button records use the UTC start of each `IntervalReading`.
+
+CSV timestamps without timezone information are interpreted using the configured IANA timezone and converted to UTC.
 
 Timezone-aware timestamps are converted directly to UTC.
 

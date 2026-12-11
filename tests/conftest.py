@@ -70,7 +70,6 @@ DOWNLOAD_FORM = """
     </select>
 
     <select name="SelectedFormat">
-        <option value="1">Green Button</option>
         <option value="2" selected>CSV</option>
     </select>
 
@@ -97,6 +96,21 @@ CONSUMPTION_CSV = (
     '"01/01/2026 01:00:00 AM","2.50"\n'
     '"01/01/2026 02:00:00 AM","0.00"\n'
 )
+
+GREEN_BUTTON_XML = """<feed xmlns="http://www.w3.org/2005/Atom"
+    xmlns:espi="http://naesb.org/espi">
+  <entry><content><espi:ReadingType>
+    <espi:powerOfTenMultiplier>0</espi:powerOfTenMultiplier>
+    <espi:uom>128</espi:uom>
+  </espi:ReadingType></content></entry>
+  <entry><content><espi:IntervalBlock><espi:IntervalReading>
+    <espi:timePeriod>
+      <espi:duration>3600</espi:duration>
+      <espi:start>1793516400</espi:start>
+    </espi:timePeriod>
+    <espi:value>0</espi:value>
+  </espi:IntervalReading></espi:IntervalBlock></content></entry>
+</feed>"""
 
 
 @dataclass

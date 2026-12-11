@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-10
+
+### Fixed
+
+- Prefer Green Button XML when offered by the provider so interval starts retain
+  their original UTC timestamps across daylight saving transitions.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

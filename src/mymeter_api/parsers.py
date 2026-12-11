@@ -6,12 +6,17 @@ from collections import Counter
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from io import StringIO
+from xml.etree import ElementTree as ET
 from zoneinfo import ZoneInfo
 
 from .exceptions import DataParsingError
 from .models import ConsumptionRecord
 
 _LOGGER = logging.getLogger(__name__)
+_GREEN_BUTTON_NAMESPACES = {
+    "atom": "http://www.w3.org/2005/Atom",
+    "espi": "http://naesb.org/espi",
+}
 
 _DATE_FORMATS = (
     "%m/%d/%Y %I:%M:%S %p",
@@ -183,5 +188,61 @@ def parse_consumption_csv(
                 meter_id=meter_id,
             )
         )
+
+    return sorted(records, key=lambda record: record.timestamp)
+
+
+def parse_consumption_xml(
+    content: str,
+    meter_id: str,
+    unit: str | None = None,
+) -> list[ConsumptionRecord]:
+    """Parse Green Button interval starts as Unix timestamps in UTC."""
+    ns = _GREEN_BUTTON_NAMESPACES
+    try:
+        feed = ET.fromstring(content)
+    except (ET.ParseError, ValueError):
+        raise DataParsingError("Invalid Green Button XML.") from None
+
+    blocks = feed.findall("atom:entry/atom:content/espi:IntervalBlock", ns)
+    if feed.tag != f"{{{ns['atom']}}}feed" or not blocks:
+        raise DataParsingError("Green Button interval blocks were not found.")
+
+    reading_types = feed.findall("atom:entry/atom:content/espi:ReadingType", ns)
+    if len(reading_types) > 1:
+        raise DataParsingError("Multiple Green Button reading types were returned.")
+
+    multiplier = "0"
+    if reading_types:
+        reading_type = reading_types[0]
+        multiplier = reading_type.findtext("espi:powerOfTenMultiplier", "0", ns)
+        if unit is None and reading_type.findtext("espi:uom", namespaces=ns) == "128":
+            unit = "gal"
+
+    records: list[ConsumptionRecord] = []
+    seen: set[datetime] = set()
+    for block in blocks:
+        for reading in block.findall("espi:IntervalReading", ns):
+            if not unit:
+                raise DataParsingError("Green Button measurement unit was not found.")
+
+            start = reading.findtext("espi:timePeriod/espi:start", "", ns)
+            duration = reading.findtext("espi:timePeriod/espi:duration", "", ns)
+            value = reading.findtext("espi:value", "", ns)
+            try:
+                timestamp = datetime.fromtimestamp(int(start), UTC)
+                if int(duration) <= 0:
+                    raise ValueError
+                measurement = Decimal(f"{int(value)}e{int(multiplier)}")
+            except (InvalidOperation, OSError, OverflowError, ValueError):
+                raise DataParsingError(
+                    "Invalid Green Button interval reading."
+                ) from None
+
+            if timestamp in seen:
+                raise DataParsingError("Duplicate Green Button interval start.")
+
+            seen.add(timestamp)
+            records.append(ConsumptionRecord(timestamp, measurement, unit, meter_id))
 
     return sorted(records, key=lambda record: record.timestamp)

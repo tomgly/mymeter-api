@@ -25,7 +25,7 @@ from .models import (
     UsageType,
     UtilityService,
 )
-from .parsers import parse_consumption_csv
+from .parsers import parse_consumption_csv, parse_consumption_xml
 
 type FormData = list[tuple[str, str]]
 
@@ -604,24 +604,32 @@ class MyMeterClient:
                 "SelectedFormat",
             )
 
+            xml_format = next(
+                (value for value, name in formats if "green button" in name.lower()),
+                None,
+            )
             csv_format = next(
                 (value for value, name in formats if "csv" in name.lower()),
                 None,
             )
+            selected_format = xml_format or csv_format
 
-            if csv_format is None:
-                raise UnsupportedOperationError("CSV downloads are unavailable.")
+            if selected_format is None:
+                raise UnsupportedOperationError(
+                    "Consumption downloads are unavailable."
+                )
 
             self._set_field(
                 data,
                 "SelectedFormat",
-                csv_format,
+                selected_format,
             )
 
             form = await self._update_form(data)
             data = self._serialize_form(form)
 
             self._select_meter(data, meter)
+            self._set_field(data, "SelectedFormat", selected_format)
 
             self._set_field(
                 data,
@@ -638,19 +646,13 @@ class MyMeterClient:
             self._set_field(
                 data,
                 "FileFormat",
-                "download-usage-csv",
+                "download-usage-xml" if xml_format else "download-usage-csv",
             )
 
-            for field, _ in list(data):
-                if re.fullmatch(
-                    r"ColumnOptions\[\d+\]\.Checked",
-                    field,
-                ):
-                    self._set_field(
-                        data,
-                        field,
-                        "false",
-                    )
+            if not xml_format:
+                for field, _ in list(data):
+                    if re.fullmatch(r"ColumnOptions\[\d+\]\.Checked", field):
+                        self._set_field(data, field, "false")
 
             response = await self._auth.request(
                 "POST",
@@ -662,6 +664,11 @@ class MyMeterClient:
                 response,
                 "Consumption download",
             )
+
+            if xml_format:
+                return parse_consumption_xml(
+                    content, meter.id, selected_usage_type.unit
+                )
 
             return parse_consumption_csv(
                 content=content,

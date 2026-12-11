@@ -23,6 +23,7 @@ from mymeter_api import (
 from .conftest import (
     BASE_URL,
     DOWNLOAD_FORM,
+    GREEN_BUTTON_XML,
     LOGIN_REDIRECT,
     REMEMBER_ME,
     TIMEZONE,
@@ -32,6 +33,10 @@ from .conftest import (
 INITIALIZE = "/Usage/InitializeDownloadSettings"
 UPDATE = "/Usage/UpdateDownloadSettings"
 DOWNLOAD = "/Usage/Download"
+GREEN_BUTTON_FORM = DOWNLOAD_FORM.replace(
+    '<option value="2" selected>CSV</option>',
+    '<option value="1">Green Button</option><option value="2" selected>CSV</option>',
+)
 
 SERVICE = UtilityService(id="2", name="Water")
 
@@ -94,7 +99,7 @@ def queue_consumption_form(
     mock_http: MockHTTP,
     form: str = DOWNLOAD_FORM,
 ) -> None:
-    """Queue the requests required before a CSV download."""
+    """Queue the requests required before a consumption download."""
     queue_meter_form(mock_http, form)
 
     response = ajax_response(form)
@@ -529,6 +534,77 @@ async def test_explicit_usage_type(
 
     assert len(records) == 3
 
+    mock_http.assert_complete()
+
+
+@pytest.mark.parametrize("offer_csv", [True, False])
+async def test_get_green_button_consumption_at_dst_fall_back(
+    mock_http: MockHTTP,
+    offer_csv: bool,
+) -> None:
+    form = GREEN_BUTTON_FORM
+    if not offer_csv:
+        form = form.replace('<option value="2" selected>CSV</option>', "")
+
+    mock_http.authenticate()
+    queue_consumption_form(mock_http, form)
+    mock_http.post(DOWNLOAD, body=GREEN_BUTTON_XML)
+
+    async with create_client() as client:
+        day = date(2026, 11, 1)
+        records = await client.get_consumption(METER, HOURLY, day, day)
+
+    assert [record.timestamp for record in records] == [
+        datetime(2026, 11, 1, 7, tzinfo=UTC)
+    ]
+    assert records[0].value == Decimal(0)
+    assert records[0].unit == "gal"
+    data = dict(mock_http.requests[-1].kwargs["data"])
+    assert data["SelectedFormat"] == "1"
+    assert data["FileFormat"] == "download-usage-xml"
+    assert data["Meters[0].Selected"] == "true"
+    assert data["Start"] == data["End"] == "2026-11-01"
+    mock_http.assert_complete()
+
+
+@pytest.mark.parametrize("body", ["<feed>", "Start,gal\n"])
+async def test_green_button_parse_error_does_not_fall_back(
+    mock_http: MockHTTP,
+    body: str,
+) -> None:
+    mock_http.authenticate()
+    queue_consumption_form(mock_http, GREEN_BUTTON_FORM)
+    mock_http.post(DOWNLOAD, body=body)
+
+    async with create_client() as client:
+        with pytest.raises(DataParsingError, match="Green Button"):
+            await client.get_consumption(METER, HOURLY, START, END)
+
+    mock_http.assert_complete()
+
+
+@pytest.mark.parametrize("status", [200, 401])
+async def test_green_button_authentication_error_does_not_fall_back(
+    mock_http: MockHTTP,
+    login_html: str,
+    status: int,
+) -> None:
+    for session in ("first-session", "second-session"):
+        mock_http.authenticate(session_id=session)
+        queue_consumption_form(mock_http, GREEN_BUTTON_FORM)
+        mock_http.post(DOWNLOAD, status=status, body=login_html)
+
+    async with create_client() as client:
+        with pytest.raises(AuthenticationError):
+            await client.get_consumption(METER, HOURLY, START, END)
+
+    downloads = [
+        request for request in mock_http.requests if request.url.endswith(DOWNLOAD)
+    ]
+    assert [dict(request.kwargs["data"])["FileFormat"] for request in downloads] == [
+        "download-usage-xml",
+        "download-usage-xml",
+    ]
     mock_http.assert_complete()
 
 
