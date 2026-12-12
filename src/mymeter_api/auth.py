@@ -183,6 +183,9 @@ class AuthManager:
         if not stripped.startswith("<"):
             return False
 
+        if stripped.startswith("<?xml"):
+            return False
+
         soup = BeautifulSoup(stripped, "html.parser")
 
         return (
