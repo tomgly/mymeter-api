@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-11
+
+### Fixed
+
+- Prevent `XMLParsedAsHTMLWarning` when checking Green Button XML downloads
+  for a login page.
+
 ## [0.1.1] - 2026-12-10
 
 ### Fixed
@@ -81,6 +88,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - 96% coverage for authentication and client modules.
 - Synthetic HTTP responses used for automated provider compatibility and error handling tests.
 
-[Unreleased]: https://github.com/tomgly/mymeter-api/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/tomgly/mymeter-api/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/tomgly/mymeter-api/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/tomgly/mymeter-api/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/tomgly/mymeter-api/releases/tag/v0.1.0

@@ -204,7 +204,7 @@ class AuthManager:
         url = self._build_url(path)
 
         headers = {
-            "User-Agent": "MyMeter-Utility/0.1.1",
+            "User-Agent": "MyMeter-Utility/0.1.2",
             "Referer": f"{self.base_url}/Dashboard",
         }
 
